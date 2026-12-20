@@ -57,13 +57,27 @@ services:
       retries: 12
       start_period: 30s
 
+  mobile:
+    build:
+      context: ./mobile
+      args:
+        EXPO_PUBLIC_BACKEND_URL: ${MOBILE_BACKEND_URL:-}
+        EXPO_PUBLIC_ALLOW_HTTP: ${MOBILE_ALLOW_HTTP:-false}
+    volumes:
+      - apk:/apk
+
   web:
     build: ./web
     depends_on:
       backend:
         condition: service_healthy
+      mobile:
+        condition: service_completed_successfully
+    volumes:
+      - apk:/apk:ro
     ports:
       - "${PUBLISH_ADDRESS:-127.0.0.1}:${WEB_PORT:-8081}:8080"
 
 volumes:
   postgres-data:
+  apk:
