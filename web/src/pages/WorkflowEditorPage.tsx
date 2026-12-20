@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { fetchWorkflow } from '../api/workflows'
 import ErrorAlert from '../components/ErrorAlert'
 import { Alert, PageHeader } from '../components/ui'
+import ExecutionList from '../features/workflows/ExecutionList'
 import WorkflowEditor from '../features/workflows/WorkflowEditor'
 import { useConnections, useServices } from '../hooks/useCatalogue'
 import { useI18n } from '../i18n/context'
@@ -41,6 +42,7 @@ export default function WorkflowEditorPage() {
           {t('common.loading')}
         </p>
       )}
+      {id && <ExecutionList workflowId={id} />}
     </div>
   )
 }

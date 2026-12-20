@@ -1,4 +1,4 @@
-import type { Workflow, WorkflowInput } from '../types/api'
+import type { Execution, Workflow, WorkflowInput } from '../types/api'
 import { api } from './client'
 
 export function fetchWorkflows() {
@@ -21,4 +21,8 @@ export function setWorkflowEnabled(id: string, enabled: boolean) {
 
 export function deleteWorkflow(id: string) {
   return api<undefined>(`/workflows/${id}`, { method: 'DELETE' })
+}
+
+export function fetchExecutions(id: string) {
+  return api<Execution[]>(`/workflows/${id}/executions`)
 }

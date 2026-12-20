@@ -67,6 +67,31 @@ export interface Connection {
   connectedAt: string
 }
 
+export type ExecutionStatus = 'PENDING' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED'
+export type ReactionStatus = 'STARTED' | 'SUCCEEDED' | 'FAILED' | 'UNKNOWN'
+
+export interface ReactionResult {
+  stepId: string
+  service: string
+  operation: string
+  status: ReactionStatus
+  message: string | null
+  startedAt: string
+  finishedAt: string | null
+}
+
+export interface Execution {
+  id: string
+  status: ExecutionStatus
+  branch: 'TRUE' | 'FALSE' | null
+  message: string | null
+  trigger: Record<string, string>
+  reactions: ReactionResult[]
+  createdAt: string
+  startedAt: string | null
+  finishedAt: string | null
+}
+
 export interface Account {
   id: string
   email: string
