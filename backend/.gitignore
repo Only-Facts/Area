@@ -1,9 +1,11 @@
 .gradle/
 build/
-.env
+bin/
 .idea/
 .vscode/
+.classpath
+.project
+.settings/
 *.iml
 *.log
-.DS_Store
 __pycache__/
