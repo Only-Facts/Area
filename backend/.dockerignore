@@ -1,10 +1,8 @@
-.git
 .gradle
 build
+bin
 .env
-*.zip
-.idea
-.vscode
-README.md
 scripts
-.github
+**/.classpath
+**/.project
+**/.settings
