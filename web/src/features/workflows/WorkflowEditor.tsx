@@ -6,13 +6,17 @@ import ErrorAlert from '../../components/ErrorAlert'
 import { Alert, Button, Panel, Switch, TextField } from '../../components/ui'
 import { useI18n } from '../../i18n/context'
 import type { Connection, Service, Step, Workflow } from '../../types/api'
+import ConditionEditor from './ConditionEditor'
 import {
   availableVariables,
   findOperation,
   firstProblem,
   nextStepId,
+  sectionSteps,
+  withSection,
   type Draft,
   type Problem,
+  type Section,
   type Selection,
 } from './definition'
 import OperationPalette from './OperationPalette'
@@ -34,12 +38,14 @@ export default function WorkflowEditor({ services, connections, workflow }: Prop
   const [draft, setDraft] = useState<Draft>({
     action: workflow?.action ?? null,
     reactions: workflow?.reactions ?? [],
+    condition: workflow?.condition ?? null,
   })
   const [selected, setSelected] = useState<Selection>(null)
+  const [target, setTarget] = useState<Section>('reactions')
   const [problem, setProblem] = useState<Problem | null>(null)
 
   const save = useMutation({
-    mutationFn: (action: Step) => saveWorkflow({ name, enabled, ...draft, action, condition: null }, workflow?.id),
+    mutationFn: (action: Step) => saveWorkflow({ name, enabled, ...draft, action }, workflow?.id),
     onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: ['workflows'] })
       queryClient.setQueryData(['workflow', saved.id], saved)
@@ -49,6 +55,7 @@ export default function WorkflowEditor({ services, connections, workflow }: Prop
 
   function select(selection: Selection) {
     setSelected(selection)
+    if (selection?.kind === 'reaction') setTarget(selection.section)
   }
 
   function pickTrigger(service: string, operation: string) {
@@ -57,17 +64,37 @@ export default function WorkflowEditor({ services, connections, workflow }: Prop
   }
 
   function pickReaction(service: string, operation: string) {
+    const section = draft.condition ? target : 'reactions'
+    const steps = sectionSteps(draft, section)
     const step = { id: nextStepId(draft, service), service, operation, params: {} }
-    setDraft({ ...draft, reactions: [...draft.reactions, step] })
-    select({ kind: 'reaction', index: draft.reactions.length })
+    setDraft(withSection(draft, section, [...steps, step]))
+    select({ kind: 'reaction', section, index: steps.length })
   }
 
-  function updateReaction(index: number, step: Step) {
-    setDraft({ ...draft, reactions: draft.reactions.map((current, position) => (position === index ? step : current)) })
+  function addCondition() {
+    setDraft({ ...draft, condition: { left: '', operator: 'CONTAINS', right: '', whenTrue: [], whenFalse: [] } })
+    select({ kind: 'condition' })
+    setTarget('whenTrue')
   }
 
-  function removeReaction(index: number) {
-    setDraft({ ...draft, reactions: draft.reactions.filter((_, position) => position !== index) })
+  function updateReaction(section: Section, index: number, step: Step) {
+    setDraft(
+      withSection(
+        draft,
+        section,
+        sectionSteps(draft, section).map((current, i) => (i === index ? step : current)),
+      ),
+    )
+  }
+
+  function removeReaction(section: Section, index: number) {
+    setDraft(
+      withSection(
+        draft,
+        section,
+        sectionSteps(draft, section).filter((_, i) => i !== index),
+      ),
+    )
     setSelected(null)
   }
 
@@ -82,7 +109,7 @@ export default function WorkflowEditor({ services, connections, workflow }: Prop
     if (draft.action) save.mutate(draft.action)
   }
 
-  const reaction = selected?.kind === 'reaction' ? draft.reactions[selected.index] : undefined
+  const reaction = selected?.kind === 'reaction' ? sectionSteps(draft, selected.section)[selected.index] : undefined
 
   return (
     <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
@@ -113,8 +140,12 @@ export default function WorkflowEditor({ services, connections, workflow }: Prop
         <OperationPalette
           services={services}
           connections={connections}
+          target={target}
+          hasCondition={draft.condition !== null}
+          onTargetChange={setTarget}
           onPickTrigger={pickTrigger}
           onPickReaction={pickReaction}
+          onAddCondition={addCondition}
         />
         <WorkflowCanvas services={services} draft={draft} selected={selected} onSelect={select} />
         <Panel className="p-4">
@@ -127,14 +158,26 @@ export default function WorkflowEditor({ services, connections, workflow }: Prop
               onChange={(action) => setDraft({ ...draft, action })}
             />
           )}
+          {selected?.kind === 'condition' && draft.condition && (
+            <ConditionEditor
+              condition={draft.condition}
+              variables={availableVariables(services, draft, { kind: 'condition' })}
+              onChange={(condition) => setDraft({ ...draft, condition })}
+              onRemove={() => {
+                setDraft({ ...draft, condition: null })
+                setSelected(null)
+                setTarget('reactions')
+              }}
+            />
+          )}
           {selected?.kind === 'reaction' && reaction && (
             <StepEditor
               key={reaction.id}
               step={reaction}
               operation={findOperation(services, reaction, 'reactions')}
-              variables={availableVariables(services, draft, selected.index)}
-              onChange={(step) => updateReaction(selected.index, step)}
-              onRemove={() => removeReaction(selected.index)}
+              variables={availableVariables(services, draft, selected)}
+              onChange={(step) => updateReaction(selected.section, selected.index, step)}
+              onRemove={() => removeReaction(selected.section, selected.index)}
             />
           )}
           {(selected === null || (selected.kind === 'trigger' && !draft.action)) && (

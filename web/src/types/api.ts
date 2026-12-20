@@ -33,10 +33,20 @@ export interface Step {
   params: Record<string, string>
 }
 
+export type ConditionOperator = 'EQUALS' | 'NOT_EQUALS' | 'CONTAINS' | 'GREATER_THAN' | 'LESS_THAN' | 'EXISTS'
+
+export interface Condition {
+  left: string
+  operator: ConditionOperator
+  right: string
+  whenTrue: Step[]
+  whenFalse: Step[]
+}
+
 export interface WorkflowDefinition {
   action: Step
   reactions: Step[]
-  condition?: null
+  condition: Condition | null
 }
 
 export interface WorkflowInput extends WorkflowDefinition {
