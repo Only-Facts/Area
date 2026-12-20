@@ -43,6 +43,9 @@ export default function AppLayout() {
           <NavLink to="/workflows" className={linkClass}>
             {t('nav.workflows')}
           </NavLink>
+          <NavLink to="/services" className={linkClass}>
+            {t('nav.services')}
+          </NavLink>
           <a href="/client.apk" className={`${linkBase} hidden text-muted hover:text-fg sm:block`}>
             {t('nav.android')}
           </a>

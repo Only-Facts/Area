@@ -6,6 +6,7 @@ import AuthCallbackPage from './pages/AuthCallbackPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
+import ServicesPage from './pages/ServicesPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
 
 function WorkflowsHeading() {
@@ -25,6 +26,7 @@ export default function App() {
       </Route>
       <Route element={<AppLayout />}>
         <Route path="/workflows" element={<WorkflowsHeading />} />
+        <Route path="/services" element={<ServicesPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
