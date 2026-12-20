@@ -1,6 +1,10 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Navigate, NavLink, Outlet } from 'react-router-dom'
+import { logout } from '../api/auth'
 import LanguageSwitch from '../components/LanguageSwitch'
 import Logo from '../components/Logo'
+import { Button } from '../components/ui'
+import { useAccount } from '../hooks/useSession'
 import { useI18n } from '../i18n/context'
 
 const linkBase = 'rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150'
@@ -9,6 +13,23 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 export default function AppLayout() {
   const { t } = useI18n()
+  const queryClient = useQueryClient()
+  const account = useAccount()
+  const signOut = useMutation({
+    mutationFn: logout,
+    onSettled: () => {
+      queryClient.clear()
+      queryClient.setQueryData(['account'], null)
+    },
+  })
+  if (account.isPending) {
+    return (
+      <p role="status" className="p-10 text-sm text-muted">
+        {t('common.loading')}
+      </p>
+    )
+  }
+  if (!account.data) return <Navigate to="/login" replace />
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-canvas/80 backdrop-blur-md">
@@ -27,6 +48,9 @@ export default function AppLayout() {
           </a>
           <div className="ml-auto flex items-center gap-2">
             <LanguageSwitch />
+            <Button size="sm" variant="ghost" loading={signOut.isPending} onClick={() => signOut.mutate()}>
+              {t('nav.signOut')}
+            </Button>
           </div>
         </nav>
       </header>
