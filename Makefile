@@ -1,4 +1,4 @@
-.PHONY: install format format-check lint typecheck test build check
+.PHONY: install format format-check lint typecheck test build check scan
 
 install:
 	cd web && npm ci
@@ -34,3 +34,8 @@ build:
 	cd mobile && npm run build
 
 check: format-check lint typecheck test build
+
+scan:
+	docker run --rm -v "$(CURDIR):/src:ro" -w /src aquasec/trivy:0.77.0 fs --scanners vuln,secret \
+		--severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs node_modules --skip-dirs backend/build \
+		--skip-dirs backend/bin --skip-files .env .
