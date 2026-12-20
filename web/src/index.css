@@ -30,3 +30,15 @@
     text-wrap: pretty;
   }
 }
+
+.react-flow.dark {
+  --xy-background-color: theme('colors.surface');
+  --xy-background-pattern-color: theme('colors.line-strong');
+  --xy-edge-stroke: theme('colors.subtle');
+  --xy-handle-background-color: theme('colors.fg');
+  --xy-handle-border-color: theme('colors.canvas');
+  --xy-controls-button-background-color: theme('colors.raised');
+  --xy-controls-button-background-color-hover: theme('colors.line-strong');
+  --xy-controls-button-color: theme('colors.fg');
+  --xy-controls-button-border-color: theme('colors.line');
+}

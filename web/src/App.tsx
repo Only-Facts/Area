@@ -22,6 +22,7 @@ export default function App() {
       </Route>
       <Route element={<AppLayout />}>
         <Route path="/workflows" element={<WorkflowsPage />} />
+        <Route path="/workflows/new" element={<WorkflowEditorPage />} />
         <Route path="/workflows/:id" element={<WorkflowEditorPage />} />
         <Route path="/services" element={<ServicesPage />} />
       </Route>

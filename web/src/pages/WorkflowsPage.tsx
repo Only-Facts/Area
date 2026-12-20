@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { deleteWorkflow, fetchWorkflows, setWorkflowEnabled } from '../api/workflows'
 import ErrorAlert from '../components/ErrorAlert'
+import { buttonClass } from '../components/buttonClass'
 import { PageHeader } from '../components/ui'
 import WorkflowCard from '../features/workflows/WorkflowCard'
 import { useServices } from '../hooks/useCatalogue'
@@ -20,7 +22,11 @@ export default function WorkflowsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('workflows.title')} />
+      <PageHeader title={t('workflows.title')}>
+        <Link to="/workflows/new" className={buttonClass()}>
+          {t('workflows.new')}
+        </Link>
+      </PageHeader>
       <ErrorAlert error={workflows.error ?? toggle.error ?? remove.error} />
       {workflows.isPending && (
         <p role="status" className="text-sm text-muted">
@@ -33,6 +39,9 @@ export default function WorkflowsPage() {
             <h2 className="font-medium">{t('workflows.emptyTitle')}</h2>
             <p className="text-sm text-muted">{t('workflows.emptyLead')}</p>
           </div>
+          <Link to="/workflows/new" className={buttonClass('secondary', 'sm')}>
+            {t('workflows.createFirst')}
+          </Link>
         </div>
       )}
       {Boolean(workflows.data?.length) && (

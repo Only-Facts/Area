@@ -1,4 +1,4 @@
-import type { Workflow } from '../types/api'
+import type { Workflow, WorkflowInput } from '../types/api'
 import { api } from './client'
 
 export function fetchWorkflows() {
@@ -7,6 +7,12 @@ export function fetchWorkflows() {
 
 export function fetchWorkflow(id: string) {
   return api<Workflow>(`/workflows/${id}`)
+}
+
+export function saveWorkflow(input: WorkflowInput, id?: string) {
+  return id
+    ? api<Workflow>(`/workflows/${id}`, { method: 'PUT', json: input })
+    : api<Workflow>('/workflows', { method: 'POST', json: input })
 }
 
 export function setWorkflowEnabled(id: string, enabled: boolean) {
