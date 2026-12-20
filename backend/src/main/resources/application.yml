@@ -1,0 +1,78 @@
+spring:
+  application:
+    name: area
+  config:
+    import: optional:file:${AREA_ENV_FILE:.env}[.properties]
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:${DATABASE_PORT:5432}/${DATABASE_NAME:area}}
+    username: ${DATABASE_USERNAME:area}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:${MAILPIT_SMTP_PORT:1025}}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+
+springdoc:
+  api-docs:
+    path: /api/v1/openapi
+  swagger-ui:
+    path: /swagger-ui.html
+  paths-to-match: /api/v1/**,/about.json
+
+security:
+  cors:
+    allowed-origins: ${WEB_ORIGINS:}
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:area}
+    expiration: ${JWT_EXPIRATION:1h}
+  secret-key: ${CONNECTION_SECRET_KEY}
+  cookie-secure: ${COOKIE_SECURE:false}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+  github:
+    client-id: ${GITHUB_CLIENT_ID:}
+    client-secret: ${GITHUB_CLIENT_SECRET:}
+
+area:
+  mail-from: ${MAIL_FROM:area@localhost}
+  web-url: ${WEB_URL:http://localhost:8081}
+  poll-interval: ${POLL_INTERVAL:60s}
+  poll-lease: ${POLL_LEASE:5m}
+  github:
+    api-url: https://api.github.com
+    oauth-url: https://github.com
+  discord:
+    api-url: https://discord.com/api
+  weather:
+    api-url: https://api.open-meteo.com
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: always
+  health:
+    mail:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:${BACKEND_PORT:8080}}
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
