@@ -22,7 +22,10 @@ ARG EXPO_PUBLIC_ALLOW_HTTP=false
 ENV EXPO_PUBLIC_BACKEND_URL=$EXPO_PUBLIC_BACKEND_URL \
   EXPO_PUBLIC_ALLOW_HTTP=$EXPO_PUBLIC_ALLOW_HTTP
 RUN npx expo prebuild --platform android --no-install \
-  && cd android && ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+  && cd android && ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
+    -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=512m" \
+    -Dkotlin.daemon.jvm.options="-Xmx1g" \
+    -PreactNativeArchitectures=arm64-v8a,x86_64
 
 FROM busybox:1.37
 COPY --from=build /workspace/android/app/build/outputs/apk/release/app-release.apk /client.apk

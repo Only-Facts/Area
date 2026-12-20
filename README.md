@@ -6,7 +6,9 @@ AREA connects a trigger to reactions. A workflow has exactly one trigger, sequen
 
 ```sh
 python3 backend/scripts/init_env.py
-docker compose up --build --wait
+docker compose build backend web
+docker compose build mobile
+docker compose up --wait
 ```
 
 | URL | Purpose |
