@@ -26,6 +26,32 @@ export interface Service {
   reactions: Operation[]
 }
 
+export interface Step {
+  id?: string | null
+  service: string
+  operation: string
+  params: Record<string, string>
+}
+
+export interface WorkflowDefinition {
+  action: Step
+  reactions: Step[]
+  condition?: null
+}
+
+export interface WorkflowInput extends WorkflowDefinition {
+  name: string
+  enabled: boolean
+}
+
+export interface Workflow extends WorkflowInput {
+  id: string
+  lastError: string | null
+  lastTriggeredAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
 export interface Connection {
   service: string
   connectedAt: string

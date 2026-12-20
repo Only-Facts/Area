@@ -1,5 +1,4 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { useI18n } from './i18n/context'
 import AppLayout from './layouts/AppLayout'
 import AuthLayout from './layouts/AuthLayout'
 import AuthCallbackPage from './pages/AuthCallbackPage'
@@ -8,11 +7,8 @@ import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
 import ServicesPage from './pages/ServicesPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
-
-function WorkflowsHeading() {
-  const { t } = useI18n()
-  return <h1 className="text-2xl font-semibold">{t('nav.workflows')}</h1>
-}
+import WorkflowEditorPage from './pages/WorkflowEditorPage'
+import WorkflowsPage from './pages/WorkflowsPage'
 
 export default function App() {
   return (
@@ -25,7 +21,8 @@ export default function App() {
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
       </Route>
       <Route element={<AppLayout />}>
-        <Route path="/workflows" element={<WorkflowsHeading />} />
+        <Route path="/workflows" element={<WorkflowsPage />} />
+        <Route path="/workflows/:id" element={<WorkflowEditorPage />} />
         <Route path="/services" element={<ServicesPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
