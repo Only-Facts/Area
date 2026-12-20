@@ -3,5 +3,6 @@ export type Route =
   | { name: 'register' }
   | { name: 'settings' }
   | { name: 'workflows' }
+  | { name: 'workflow'; id: string }
 
 export type Navigate = (route: Route) => void

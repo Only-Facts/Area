@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, BackHandler, View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import palette from './src/theme'
-import { logout } from './src/api/auth'
 import { session } from './src/api/client'
-import Button from './src/components/Button'
-import Screen from './src/components/Screen'
 import { useSession } from './src/hooks/useSession'
 import AuthScreen from './src/screens/AuthScreen'
 import SettingsScreen from './src/screens/SettingsScreen'
+import WorkflowScreen from './src/screens/WorkflowScreen'
+import WorkflowsScreen from './src/screens/WorkflowsScreen'
 import type { Route } from './src/types/navigation'
 
 const publicRoutes = new Set<Route['name']>(['login', 'register', 'settings'])
@@ -54,15 +53,10 @@ function Router() {
       return <AuthScreen key={current.name} mode={current.name} navigate={setRoute} />
     case 'settings':
       return <SettingsScreen onBack={back} />
+    case 'workflow':
+      return <WorkflowScreen key={current.id} id={current.id} onBack={back} />
     default:
-      return (
-        <Screen
-          title="Workflows"
-          actions={<Button label="Settings" variant="secondary" onPress={() => setRoute({ name: 'settings' })} />}
-        >
-          <Button label="Sign out" variant="danger" onPress={() => void logout()} />
-        </Screen>
-      )
+      return <WorkflowsScreen navigate={setRoute} />
   }
 }
 
